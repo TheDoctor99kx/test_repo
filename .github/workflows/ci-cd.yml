@@ -1,0 +1,39 @@
+# Questo file fa il test (CI) e deploy (CD) di un'app Node.js
+name: Esempio CI/CD Completo
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del codice
+        uses: actions/checkout@v5
+      # Imposta la versione di Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      # Installa le dipendenze
+      - name: Installa dipendenze
+        run: npm ci
+      # Linting del codice
+      - name: Esegui lint
+        run: npm run lint
+      # Test automatici
+      - name: Esegui test
+        run: npm test
+  deploy:
+    needs: build-test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - name: Checkout del codice
+        uses: actions/checkout@v5
+      # Aggiungi qui step e action specifiche per deploy
+      - name: Deploy su server/servizio
+        run: echo "Deploy! Personalizza qui la tua logica di pubblicazione."
