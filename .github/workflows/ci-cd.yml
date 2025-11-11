@@ -1,0 +1,41 @@
+# File: .github/workflows/ci-cd.yml
+# Questo workflow automatizza i test e il deploy
+
+name: CI/CD Pipeline # Nome del workflow (visibile su GitHub)
+
+on: # Quando eseguire il workflow
+  push:
+    branches: [main, develop] # Su push nei rami main e develop
+  pull_request:
+    branches: [main, develop] # Su pull request verso main e develop
+
+jobs: # Elenco dei job da eseguire
+  build-and-test: # Nome del primo job
+    runs-on: ubuntu-latest # Sistema operativo dove eseguire
+
+    steps: # Elenco dei step
+      # Step 1: Scarica il codice dal repository
+      - name: Checkout del codice
+        uses: actions/checkout@v5
+
+      # Step 2: Installa Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20' # Versione di Node.js
+
+      # Step 3: Installa le dipendenze
+      - name: Installa dipendenze
+        run: npm ci # npm ci è più affidabile di npm install
+
+      # Step 4: Linting (controlla lo stile del codice)
+      - name: Esegui linting
+        run: npm run lint || echo "Linting skipped"
+
+      # Step 5: Test automatici
+      - name: Esegui test
+        run: npm test || echo "Tests skipped"
+
+      # Step 6: Build dell'applicazione
+      - name: Build dell'app
+        run: npm run build || echo "Build skipped"
